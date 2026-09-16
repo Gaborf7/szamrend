@@ -2,6 +2,12 @@
 # Assign a value to a variable
 name="World"
 echo "Hello, $name!"
+echo "pwd:"
+pwd
+echo "ls -la:"
+ls -la
+echo "history"
+history
 
 # Navigate to the repository root directory
 cd "/afs/inf.elte.hu/user/x/xt/xtlpk5/Asztal/github"
