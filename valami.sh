@@ -3,4 +3,20 @@
 name="World"
 echo "Hello, $name!"
 
+# Navigate to the repository root directory
+cd "/afs/inf.elte.hu/user/x/xt/xtlpk5/Asztal/github"
 
+# Stage all changes
+git add .
+
+# Check if there are actually changes to commit
+if git diff-index --quiet HEAD --; then
+    echo "No changes to commit."
+else
+    # Commit with a timestamp message
+    git commit -m "Auto-update by bash script: $(date)"
+    
+    # Push to remote repository
+    git push
+    echo "Repository successfully updated!"
+fi
