@@ -26,3 +26,5 @@ else
     git push
     echo "Repository successfully updated!"
 fi
+
+echo "es egyebkent 9 perc maradt, jo igaz semmit nem csinaltunk, de mittomen legyen vege adok valami hazit probald ki a gitet, csak ugy miert ne najo csao"
