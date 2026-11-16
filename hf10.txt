@@ -1,0 +1,44 @@
+HF10 — PowerShell: objektumok és riport
+Határidő: 2026. november 29., vasárnap 23:59  ·  2 pont
+
+Váltunk. A Bashben mindennek szövege van, és te számoltad az oszlopokat. A PowerShellben mindennek típusa van, és a pipeline objektumokat visz. Ez az egyetlen dolog, amit ebből a félévből érdemes megjegyezni.
+
+Előkészítés
+Ha még nem tetted meg, telepítsd a PowerShell 7-et a Környezet lap szerint. A kék ablak nem jó, a fekete pwsh kell.
+
+1. rész — felfedezés
+Három cmdlet, amivel bármit meg lehet találni. Játszd végig őket, és a README-be írd le a válaszokat:
+
+Get-Command *Process*            # MILYEN parancsok vannak?
+Get-Help Get-Process -Examples   # HOGYAN kell hasznalni?
+Get-Process | Get-Member         # MI VAN BENNE?
+Hány cmdlet neve kezdődik Get--tel?
+Hány property-je van a Get-Process kimenetének?
+Találd meg Get-Command-dal, melyik cmdlettel lehet CSV-t beolvasni, és melyikkel JSON-t objektummá alakítani.
+Próbáld ki mindkettőt, és magyarázd meg, miért működik csak az egyik:
+Get-Process | Format-Table Name,Id | Where-Object { $_.Id -gt 1000 }
+Get-Process | Where-Object { $_.Id -gt 1000 } | Format-Table Name,Id
+Miért kapsz mást erre a kettőre?   "9" -lt "65"  és  [int]"9" -lt 65
+2. rész — a feladat
+Írj egy hf10/Get-LogRiport.ps1 scriptet, ami ugyanazt tudja, mint a HF4/HF5-ös Bash-eszközöd — de PowerShell módra.
+
+Legyen advanced function: [CmdletBinding()] és rendes param() blokk.
+A paraméterek legyenek típusosak és kötelezőek, ahol kell:
+[Parameter(Mandatory)][string]$Path, [int]$Top = 10, [int]$Status, [switch]$Csendes
+Ne szöveget írj ki — adj vissza objektumokat. A formázás a hívó dolga. Ez a rész a feladat lelke.
+Comment-based help (.SYNOPSIS, .DESCRIPTION, .EXAMPLE), hogy a Get-Help .\Get-LogRiport.ps1 működjön.
+Hibakezelés try/catch-csel — és ne felejtsd el az -ErrorAction Stop-ot, különben a catch nem fut le.
+Kész, ha ezek működnek
+Get-Help .\Get-LogRiport.ps1 -Examples
+
+.\Get-LogRiport.ps1 -Path access.log | Format-Table
+.\Get-LogRiport.ps1 -Path access.log | Sort-Object Keresek -Descending | Select -First 3
+.\Get-LogRiport.ps1 -Path access.log | Export-Csv riport.csv -NoTypeInformation
+.\Get-LogRiport.ps1 -Path access.log | ConvertTo-Json -Depth 4
+.\Get-LogRiport.ps1 -Path access.log | Where-Object { $_.Keresek -gt 100 }
+Vedd észre: ezt a hat sort nem te írtad meg. Ha objektumot adsz vissza, mindet ingyen kapod. Ha szöveget írsz ki, egyiket sem. Ennyi a különbség.
+
+Két buktató, amit érdemes előre tudni. (1) A Write-Host nem a pipeline-ba ír — amit azzal írsz ki, az elveszik. Használj Write-Output-ot, vagy csak hagyd ott az objektumot. (2) Az Import-Csv minden mezőt stringként ad vissza, akkor is, ha számnak néz ki. A Sort-Object ezután ábécé szerint fog rendezni, és sokáig fogod keresni, mi a baj.
+
+Beadás
+Commit a hf10/ mappába: a script és a README.md az 1. rész öt válaszával, plusz egy bekezdés arról, mi lepett meg a legjobban a Bashhez képest. Ez utóbbi nem töltelék — ezt olvasom el a legszívesebben.

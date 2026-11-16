@@ -1,0 +1,60 @@
+HF4 — Szövegfeldolgozás: grep, sed, awk
+Határidő: 2026. október 18., vasárnap 23:59  ·  2 pont
+
+Ez a félév legfontosabb házija. A gyakorlati ZH1 nagyjából erről fog szólni — ha ez megy, a ZH-n nem lesz meglepetés.
+
+A helyzet
+Kapsz egy több ezer soros webszerver-logot. Valaki tegnap éjjel elkezdett gyanúsan viselkedni, és a főnök holnap reggelre kér egy jelentést. Kézzel nem fogod végignézni.
+
+Az adat
+Generáld magadnak — így a tiéd egyedi lesz. Mentsd hf04/general-log.sh néven és futtasd:
+
+#!/usr/bin/env bash
+# Hasznalat: ./general-log.sh NEPTUN > access.log
+set -euo pipefail
+SEED="$(printf '%s' "${1:?adj meg egy Neptun-kodot}" | cksum | awk '{print $1}')"
+awk -v seed="$SEED" 'BEGIN {
+  srand(seed)
+  nu = split("/ /index.html /api/v1/users /api/v1/orders /login /admin /static/app.js /kepek/logo.png", ut, " ")
+  nm = split("GET GET GET GET POST POST PUT DELETE", md, " ")
+  ns = split("200 200 200 200 200 301 404 403 500 502", st, " ")
+  for (i = 0; i < 4000; i++) {
+    ip = sprintf("%d.%d.%d.%d", 10+int(rand()*40), int(rand()*256), int(rand()*256), 1+int(rand()*254))
+    if (rand() < 0.18) ip = "193.224.41.77"          # a gyanus vendeg
+    t  = 1790000000 + i*17 + int(rand()*11)
+    printf "%s - - [%s] \"%s %s HTTP/1.1\" %s %d %.3f\n", ip,
+      strftime("%d/%b/%Y:%H:%M:%S +0200", t, 1),
+      md[int(rand()*nm)+1], ut[int(rand()*nu)+1], st[int(rand()*ns)+1],
+      200+int(rand()*90000), rand()*2.5
+  }
+}'
+Mit kell csinálni
+Írj egy hf04/logriport.sh scriptet, ami a logból előállítja ezeket:
+
+Hány kérés van összesen, és hány egyedi IP-ről.
+A 10 legaktívabb IP, kérésszámmal, csökkenő sorrendben.
+Státuszkód-megoszlás: melyik kódból hány, és ez hány százalék.
+A hibás kérések (4xx és 5xx) — melyik URL-en, hányszor.
+Óránkénti bontásban a kérésszám (melyik órában volt a csúcs).
+Az átlagos válaszidő (utolsó mező) — összesen, és külön a 200-as, illetve az 500-as kérésekre.
+Egy mondatos következtetés: „A legaktívabb IP a X, ami az összes kérés Y%-át adta.”
+Kikötések
+A logfájl neve paraméterként jöjjön, ne legyen beledrótozva.
+Ne olvasd be a fájlt tízszer. Ahol lehet, egy awk-hívás számoljon több dolgot egyszerre.
+A kimenet legyen igazított oszlopokba rendezve (printf vagy column -t).
+Ne legyen benne cat fajl | grep … — a grep tud fájlt olvasni.
+shellcheck tiszta.
+Az öt awk-minta, ami mindenre elég:
+
+awk '{ osszeg += $10 } END { print osszeg/NR }'        # atlag
+awk '{ db[$1]++ } END { for (k in db) print db[k], k }' # szamlalas kulcs szerint
+awk '$9 >= 400 { ... }'                                 # feltetel
+awk -F'"' '{ print $2 }'                                # mas mezoelvalaszto
+awk 'match($0, /[0-9]{2}:[0-9]{2}/) { print substr($0, RSTART, RLENGTH) }'
+Kész, ha
+a script bármelyik osztálytársad logján is lefut (ugyanaz a formátum, más adat);
+nem létező fájlra értelmes hibaüzenet + nem 0 exit kód;
+a százalékok összege 100 körül van (kerekítés miatt nem pontosan — ez rendben van);
+a riport olvasható. Nézz rá úgy, mintha a főnököd lennél.
+Beadás
+Commit a hf04/ mappába: a script, a generátor, és a README.md-ben a riport kimenete a saját adatodon.

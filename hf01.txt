@@ -1,0 +1,2 @@
+This is the standard content that will be placed in all files.
+You can modify this text to whatever you need!
