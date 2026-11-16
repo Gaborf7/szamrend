@@ -16,4 +16,8 @@ awk -v seed="$SEED" 'BEGIN {
       md[int(rand()*nm)+1], ut[int(rand()*nu)+1], st[int(rand()*ns)+1],
       200+int(rand()*90000), rand()*2.5
   }
+<<<<<<< HEAD
 }'
+=======
+}'
+>>>>>>> 46fd09ac8982f940d10f07a8a5a130a5bfd269b6

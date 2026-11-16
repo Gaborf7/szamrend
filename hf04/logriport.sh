@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 #!/usr/bin/env bash
 
 logfile="${1:-}"
@@ -51,3 +52,6 @@ END {
     for (i in ip) { if (ip[i] > max_v) { max_v = ip[i]; max_ip = i } }
     printf "A legaktívabb IP a %s, ami az összes kérés %.1f%%-át adta.\n", max_ip, (max_v/total)*100
 }' "$logfile" | column -t
+=======
+wc -l access.log
+>>>>>>> 46fd09ac8982f940d10f07a8a5a130a5bfd269b6
